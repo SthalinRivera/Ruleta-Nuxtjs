@@ -1,14 +1,14 @@
 <template>
-  <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-cyan-950 min-h-screen text-white">
-    <AplicactionBarMovil />
-    <slot />
+  <div class="felt-table-bg min-h-screen text-ivory flex flex-col">
+    <div class="felt-content flex-1 flex flex-col pb-28">
+      <AplicactionBarMovil />
+      <main class="flex-1">
+        <slot />
+      </main>
+    </div>
     <ApplicationBar />
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 </script>
-
-<style>
-/* Puedes agregar estilos adicionales aquí si es necesario */
-</style>

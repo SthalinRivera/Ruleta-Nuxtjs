@@ -1,64 +1,83 @@
 <template>
-  <div class="">
-    <div class="p-6 max-w-md mx-auto  shadow-lg">
-      <h2 class="text-2xl font-bold text-center text-gray-800 dark:text-gray-200 mb-4">
-        Generar verdad y retos con IA.
-      </h2>
-      <div class="mb-4">
-        <input v-model="userInput" placeholder="Ejemplo: Hot, amor, para parejas ..."
-          class="border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 p-2 rounded w-full" />
+  <section class="max-w-2xl mx-auto px-4 sm:px-6 pt-5 pb-10">
+    <div class="casino-panel rounded-2xl p-5 sm:p-6">
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-ivory mb-1">
+        Generar retos con IA
+      </h1>
+      <p class="text-sm text-[#9eb3aa] mb-5">
+        Describe el ambiente del grupo y genera preguntas personalizadas de verdad o reto.
+      </p>
 
-        <div  class="flex mt-2 w-full">
-          <button @click="generateAndPreviewQuestions"
-            class="relative inline-flex items-center justify-center w-full mb-2 me-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-green-400 to-blue-600 group-hover:from-green-400 group-hover:to-blue-600 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-green-200 dark:focus:ring-green-800">
-            <span> Generar </span> </button>
-          <button @click="saveQuestions"
-            class="relative inline-flex items-center justify-center p-3 mb-2 me-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-purple-500 to-pink-500 group-hover:from-purple-500 group-hover:to-pink-500 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-purple-200 dark:focus:ring-purple-800">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="size-6">
-              <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
-            </svg>
+      <div class="space-y-3">
+        <input
+          v-model="userInput"
+          type="text"
+          placeholder="Ejemplo: fiesta con amigos, romántico, picante, viaje…"
+          class="casino-input w-full px-4 py-3 rounded-xl text-sm"
+          @keydown.enter.prevent="generateAndPreviewQuestions"
+        />
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="preset in presets"
+            :key="preset"
+            type="button"
+            @click="userInput = preset"
+            class="btn-felt text-xs px-3 py-1.5 rounded-full"
+          >
+            {{ preset }}
           </button>
         </div>
 
-        <p v-if="response" class="mt-2 text-gray-700 dark:text-gray-300">
+        <div class="flex gap-2 pt-1">
+          <button
+            type="button"
+            @click="generateAndPreviewQuestions"
+            :disabled="isLoading || !userInput.trim()"
+            class="btn-brass flex-1 py-3 px-5 rounded-xl text-sm inline-flex items-center justify-center gap-2"
+          >
+            <span>{{ isLoading ? 'Generando…' : 'Generar preguntas' }}</span>
+          </button>
+
+          <button
+            type="button"
+            @click="saveQuestions"
+            :disabled="generatedQuestions.length === 0"
+            class="btn-felt px-5 py-3 rounded-xl text-sm font-semibold disabled:opacity-40"
+          >
+            Guardar todas
+          </button>
+        </div>
+
+        <p v-if="response" class="text-xs font-medium text-brass-200 pt-1">
           {{ response }}
         </p>
       </div>
 
-      <!-- Indicador de carga -->
-      <div v-if="isLoading" class="flex justify-center items-center h-32">
-        <div class="flex flex-wrap lg:w-4/5 sm:mx-auto sm:mb-2 -mx-2 p-4">
-          <div class="p-2 sm:w-1/2 w-full">
-            <div class="bg-gray-100 dark:bg-gray-700 rounded flex p-4 h-full items-center">
-              <svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
-                class="text-indigo-500 dark:text-indigo-400 w-6 h-6 flex-shrink-0 mr-4" viewBox="0 0 24 24">
-                <path d="M22 11.08V12a10 10 0 11-5.93-9.14"></path>
-                <path d="M22 4L12 14.01l-3-3"></path>
-              </svg>
-              <span class="font-medium text-gray-800 dark:text-gray-200">
-                Cargando...
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div v-if="generatedQuestions.length" class="mt-4">
-        <h3 class="text-xl font-bold mb-2 text-gray-800 dark:text-gray-200">
-          Preguntas Generadas
-        </h3>
-        <ul>
-          <li v-for="(question, index) in generatedQuestions" :key="index"
-            class="mb-2 text-gray-800 dark:text-gray-300">
-            <span class="font-semibold">{{ question.type }}:</span>
-            {{ question.question }}
+      <div v-if="generatedQuestions.length" class="mt-6 pt-5 border-t border-white/10">
+        <h2 class="text-xs font-bold uppercase tracking-[0.18em] text-brass-300 mb-3">
+          Preguntas generadas
+        </h2>
+        <ul class="space-y-2">
+          <li
+            v-for="(item, index) in generatedQuestions"
+            :key="index"
+            class="py-2.5 px-3.5 rounded-xl bg-felt-950/60 border border-white/[0.06]"
+          >
+            <span
+              class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1"
+              :class="item.type === 'verdad'
+                ? 'bg-emerald-500/18 text-emerald-200'
+                : 'bg-rose-500/18 text-rose-200'"
+            >
+              {{ item.type }}
+            </span>
+            <p class="text-sm text-ivory">{{ item.question }}</p>
           </li>
         </ul>
       </div>
     </div>
-    
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -67,35 +86,35 @@ import { useGameStore } from '~/stores/gameStore';
 
 const userInput = ref('');
 const response = ref<string | null>(null);
-const isLoading = ref(false); // Estado de carga
+const isLoading = ref(false);
 const gameStore = useGameStore();
+const presets = ['Amigos de confianza', 'Para parejas', 'Fiesta divertida', 'Sin filtros'];
 
 const generateAndPreviewQuestions = async () => {
-  isLoading.value = true; // Activar carga
+  if (!userInput.value.trim()) return;
+  isLoading.value = true;
+  response.value = null;
   try {
     await gameStore.fetchAndPreviewQuestions(userInput.value);
-    response.value = 'Preguntas generadas.';
+    response.value = gameStore.generatedQuestions.length > 0
+      ? 'Listo: revisa las preguntas y presiona Guardar todas.'
+      : 'No se recibieron preguntas. Verifica tu clave de OpenAI.';
   } catch (error) {
     console.error('Error generando preguntas:', error);
-    response.value = 'Error al generar preguntas.';
+    response.value = 'No se pudo conectar con la IA. Asegúrate de configurar NUXT_PUBLIC_OPENAI_API_KEY.';
   } finally {
-    isLoading.value = false; // Desactivar carga
+    isLoading.value = false;
   }
 };
+
 const saveQuestions = () => {
   if (gameStore.generatedQuestions.length > 0) {
     gameStore.generatedQuestions.forEach(question => {
       gameStore.addQuestion(question.type, question.question);
     });
-    response.value = 'Preguntas guardadas en LocalStorage.';
-  } else {
-    response.value = 'No hay preguntas para guardar.';
+    response.value = '¡Preguntas guardadas en tu ruleta!';
   }
 };
 
 const generatedQuestions = computed(() => gameStore.generatedQuestions);
 </script>
-
-<style scoped>
-/* Puedes agregar estilos adicionales aquí si es necesario */
-</style>

@@ -1,23 +1,23 @@
 <template>
-  <div class="p-4 h-full max-w-md mx-auto">
-
+  <section class="max-w-2xl mx-auto px-4 sm:px-6 pt-5 pb-10 space-y-5">
     <AddQuestionForm />
-    <div class="flex justify-center items-center mb-20">
-      <button @click="goToGame"
-        class="relative inline-flex items-center justify-center p-0.5 mb-2 me-2 overflow-hidden text-sm font-medium text-gray-900 rounded-lg group bg-gradient-to-br from-green-400 to-blue-600 group-hover:from-green-400 group-hover:to-blue-600 hover:text-white dark:text-white focus:ring-4 focus:outline-none focus:ring-green-200 dark:focus:ring-green-800">
-        <span
-          class="relative px-12 py-3.5 transition-all ease-in duration-75 bg-white dark:bg-gray-900 rounded-md group-hover:bg-opacity-0">
-          Jugar
-        </span></button>
-    </div>
 
-  </div>
+    <div class="flex justify-center">
+      <button
+        type="button"
+        @click="goToGame"
+        class="btn-brass px-10 py-3.5 rounded-full text-sm sm:text-base inline-flex items-center gap-2"
+      >
+        Volver a la ruleta
+      </button>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
 const router = useRouter();
 
 const goToGame = () => {
-  router.push('/game'); // Asegúrate de tener una ruta llamada `/game` configurada
+  router.push('/game');
 };
 </script>

@@ -1,88 +1,163 @@
 <template>
-<div class="max-w-lg mx-auto items-center">
- <div v-if="isVisible" class="fixed inset-0 bg-gray-900 bg-opacity-100 flex items-center justify-center z-50">
-    <div class="bg-gray-800 p-6 rounded-lg w-full max-w-lg mx-4 relative">
-      <h2 class="text-2xl font-bold mb-4 text-white">Pregunta: {{ type === 'verdad' ? 'Verdad' : 'Reto' }}</h2>
-      <p class="text-lg text-gray-300 mb-4">{{ question }}</p>
-      
-      <div v-if="timeLeft > 0" class="text-lg text-white">
-        Tiempo restante: {{ timeLeft }} segundos
-      </div>
-      <div v-else class="text-lg text-red-500">
-        ¡Se acabó el tiempo!
-      </div>
+  <transition name="fade-scale">
+    <div
+      v-if="isVisible"
+      class="fixed inset-0 bg-felt-950/95 backdrop-blur-lg flex items-center justify-center z-[60] p-4"
+      @click.self="closeModal"
+    >
+      <div class="casino-panel relative w-full max-w-md rounded-3xl p-6 sm:p-7 overflow-hidden">
+        <div
+          class="absolute top-0 left-0 right-0 h-1.5"
+          :class="type === 'verdad' ? 'bg-emerald-500' : 'bg-rose-600'"
+        ></div>
 
-      <div class="flex justify-between mt-6">
-        <button @click="handleResponse(true)" class="bg-green-500 text-white p-4 rounded-full flex items-center hover:bg-green-600">
-          <svg class="w-6 h-6 " fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        <button
+          type="button"
+          @click="closeModal"
+          class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/5 hover:bg-white/15 text-[#b7c7c0] hover:text-ivory flex items-center justify-center transition"
+          aria-label="Cerrar"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
-    
         </button>
-        <button @click="handleResponse(false)" class="bg-red-500 text-white p-4 rounded-full flex items-center hover:bg-red-600">
-          <svg class="w-6 h-6 " fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-     
-        </button>
+
+        <div class="flex items-center gap-2 mb-4">
+          <span
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border"
+            :class="type === 'verdad'
+              ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35'
+              : 'bg-rose-500/15 text-rose-200 border-rose-400/35'"
+          >
+            {{ type === 'verdad' ? '😇 Verdad' : '🔥 Reto' }}
+          </span>
+          <span v-if="player" class="text-xs text-[#9eb3aa] font-medium truncate">
+            para <strong class="text-ivory">{{ player }}</strong>
+          </span>
+        </div>
+
+        <p class="font-display text-xl sm:text-2xl leading-snug text-ivory min-h-[92px] flex items-center">
+          {{ question }}
+        </p>
+
+        <!-- Timer progress bar -->
+        <div class="mt-6">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span :class="timeLeft > 5 ? 'text-[#9eb3aa]' : 'text-rose-300 font-semibold'">
+              {{ timeLeft > 0 ? 'Tiempo restante' : '¡Se acabó el tiempo!' }}
+            </span>
+            <span class="font-mono font-bold text-sm" :class="timeLeft > 5 ? 'text-brass-200' : 'text-rose-400'">
+              {{ timeLeft }}s
+            </span>
+          </div>
+          <div class="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-1000 ease-linear"
+              :class="timeLeft > 8 ? 'bg-brass-400' : 'bg-rose-500'"
+              :style="{ width: `${(timeLeft / TOTAL_TIME) * 100}%` }"
+            ></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 mt-6">
+          <button
+            type="button"
+            @click="handleResponse(false)"
+            class="py-3 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-400/35 text-rose-200 font-semibold text-sm transition"
+          >
+            No cumplió
+          </button>
+
+          <button
+            type="button"
+            @click="nextQuestion"
+            class="btn-felt py-3 px-3 rounded-xl font-semibold text-sm"
+          >
+            Otra
+          </button>
+
+          <button
+            type="button"
+            @click="handleResponse(true)"
+            class="py-3 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-300/40 text-white font-bold text-sm shadow-lg transition"
+          >
+            ¡Cumplido!
+          </button>
+        </div>
       </div>
-      
-      <button @click="closeModal" class="absolute top-4 right-4 bg-gray-600 text-white px-3 py-1 rounded hover:bg-gray-700">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-        </svg>
-      </button>
     </div>
-  </div>
-  </div>
- 
+  </transition>
 </template>
 
 <script setup lang="ts">
 import { ref, watch, onUnmounted } from 'vue';
 
-const props = defineProps<{ isVisible: boolean; type: 'verdad' | 'reto'; question: string }>();
-const emit = defineEmits<{ (e: 'onClose'): void; (e: 'onResponse', accepted: boolean): void }>();
+const TOTAL_TIME = 30;
 
-const timeLeft = ref(30); // 30 segundos para responder
+const props = defineProps<{
+  isVisible: boolean;
+  type: 'verdad' | 'reto';
+  question: string;
+  player?: string;
+  playerColor?: string;
+}>();
 
-let timer: number;
+const emit = defineEmits<{
+  (e: 'onClose'): void;
+  (e: 'onResponse', accepted: boolean): void;
+  (e: 'onNext'): void;
+}>();
+
+const timeLeft = ref(TOTAL_TIME);
+let timer: ReturnType<typeof setInterval> | null = null;
+
+const stopTimer = () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+};
 
 const startTimer = () => {
+  stopTimer();
+  timeLeft.value = TOTAL_TIME;
   timer = setInterval(() => {
     if (timeLeft.value > 0) {
       timeLeft.value--;
     } else {
-      clearInterval(timer);
+      stopTimer();
     }
   }, 1000);
 };
 
-watch(() => props.isVisible, (newVal) => {
-  if (newVal) {
-    timeLeft.value = 30;
-    startTimer();
-  } else {
-    clearInterval(timer);
+watch(
+  () => [props.isVisible, props.question],
+  ([visible]) => {
+    if (visible) {
+      startTimer();
+    } else {
+      stopTimer();
+    }
   }
-});
+);
 
 onUnmounted(() => {
-  clearInterval(timer);
+  stopTimer();
 });
 
 const closeModal = () => {
-  clearInterval(timer);
+  stopTimer();
   emit('onClose');
 };
 
+const nextQuestion = () => {
+  emit('onNext');
+  startTimer();
+};
+
 const handleResponse = (accepted: boolean) => {
-  clearInterval(timer);
+  stopTimer();
   emit('onResponse', accepted);
   closeModal();
 };
 </script>
-
-<style scoped>
-/* Estilos adicionales si es necesario */
-</style>

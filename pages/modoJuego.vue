@@ -1,13 +1,8 @@
 <template>
-  <div class="p-4 max-w-lg mx-auto bg-white dark:bg-gray-800 h-screen ">
-
-    <div class="justify-center">
-      <ModeGame />
-    </div>
-
-  </div>
+  <section class="max-w-lg mx-auto px-4 pt-10 pb-10 flex justify-center">
+    <ModeGame />
+  </section>
 </template>
 
 <script setup lang="ts">
-
 </script>
