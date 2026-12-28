@@ -1,5 +1,5 @@
 <template>
-  <header class="sticky top-0 z-30 w-full backdrop-blur-md bg-felt-950/65 border-b border-brass-400/15">
+  <header class="sticky top-0 z-30 w-full backdrop-blur-md bg-felt-950/65 border-b border-brass-400/15 pt-[env(safe-area-inset-top)]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <NuxtLink to="/" class="flex items-center gap-2.5 group">
         <span class="w-8 h-8 rounded-full bg-gradient-to-br from-brass-200 via-brass-400 to-brass-700 p-[2px] shadow-md">
@@ -24,7 +24,7 @@
       <div class="flex items-center gap-2">
         <button
           type="button"
-          @click="store.toggleSound()"
+          @click="handleToggleSound"
           class="btn-felt h-9 px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold"
           :title="store.soundEnabled ? 'Silenciar efectos' : 'Activar efectos de sonido'"
           :aria-label="store.soundEnabled ? 'Silenciar sonido' : 'Activar sonido'"
@@ -68,6 +68,15 @@
 
 <script setup lang="ts">
 import { useGameStore } from '@/stores/gameStore';
+import { playUiTap, unlockAudio } from '@/composables/useWheelSound';
 
 const store = useGameStore();
+
+const handleToggleSound = () => {
+  store.toggleSound();
+  if (store.soundEnabled) {
+    unlockAudio();
+    playUiTap();
+  }
+};
 </script>

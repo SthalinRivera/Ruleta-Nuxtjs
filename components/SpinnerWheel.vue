@@ -125,15 +125,15 @@
     <!-- Winner highlight banner underneath the wheel (non-modal quick readout) -->
     <transition name="fade-scale">
       <div
-        v-if="interactive && winningSegment && !spinning"
-        class="mt-4 inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-felt-900/90 border border-brass-400/35 shadow-lg"
+        v-if="interactive && showLastWinnerBadge && winningSegment && !spinning"
+        class="mt-3 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-felt-900/85 border border-brass-400/30 shadow-lg backdrop-blur-md"
       >
         <span
-          class="w-3 h-3 rounded-full ring-2 ring-brass-200/70"
+          class="w-2.5 h-2.5 rounded-full ring-2 ring-brass-200/70"
           :style="{ backgroundColor: winningSegment.color }"
         ></span>
-        <span class="text-xs uppercase tracking-widest text-brass-200/80 font-semibold">Último turno</span>
-        <span class="text-sm font-bold text-ivory">{{ winningSegment.name }}</span>
+        <span class="text-[11px] uppercase tracking-widest text-brass-200/80 font-semibold">Último</span>
+        <span class="text-xs font-bold text-ivory">{{ winningSegment.name }}</span>
       </div>
     </transition>
 
@@ -153,15 +153,21 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useGameStore, type Player } from '@/stores/gameStore';
-import { playPegTick, playWinChime } from '@/composables/useWheelSound';
+import {
+  playPegTick,
+  playWinChime,
+  playSpinStart,
+  unlockAudio,
+} from '@/composables/useWheelSound';
 
 const props = withDefaults(
   defineProps<{
     interactive?: boolean;
     showPointer?: boolean;
     autoIdleRotate?: boolean;
-    size?: 'sm' | 'md' | 'lg';
+    size?: 'sm' | 'md' | 'lg' | 'full';
     openModalOnWin?: boolean;
+    showLastWinnerBadge?: boolean;
   }>(),
   {
     interactive: true,
@@ -169,6 +175,7 @@ const props = withDefaults(
     autoIdleRotate: false,
     size: 'lg',
     openModalOnWin: true,
+    showLastWinnerBadge: true,
   }
 );
 
@@ -228,7 +235,8 @@ const segments = computed(() => store.wheelSegments);
 
 const sizeClass = computed(() => {
   if (props.size === 'sm') return 'w-[260px] h-[260px] sm:w-[300px] sm:h-[300px]';
-  if (props.size === 'md') return 'w-[300px] h-[300px] sm:w-[360px] sm:h-[360px]';
+  if (props.size === 'md') return 'w-[295px] h-[295px] sm:w-[350px] sm:h-[350px]';
+  if (props.size === 'full') return 'w-[min(95vw,68dvh)] h-[min(95vw,68dvh)] sm:w-[min(86vw,74dvh)] sm:h-[min(86vw,74dvh)] max-w-[580px] max-h-[580px]';
   return 'w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] lg:w-[416px] lg:h-[416px]';
 });
 
@@ -755,6 +763,10 @@ const spin = () => {
   spinning.value = true;
   highlightWinnerId.value = null;
   isModalOpen.value = false;
+  unlockAudio();
+  if (store.soundEnabled && props.interactive) {
+    playSpinStart();
+  }
   emit('spin-start');
 
   const count = realPlayers.value.length;

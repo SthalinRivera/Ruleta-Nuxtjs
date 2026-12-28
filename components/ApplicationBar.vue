@@ -1,6 +1,6 @@
 <template>
   <nav
-    class="fixed z-40 bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md casino-panel rounded-2xl px-2 py-1.5"
+    class="fixed z-40 bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-1.5rem)] max-w-md casino-panel rounded-2xl px-2 py-1.5"
     aria-label="Navegación principal"
   >
     <div class="grid grid-cols-5 items-center gap-1">

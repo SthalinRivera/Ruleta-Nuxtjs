@@ -157,7 +157,7 @@
             <!-- Clickable color swatch to change player's slice color -->
             <button
               type="button"
-              @click="store.cyclePlayerColor(player.id)"
+              @click="handleCyclePlayerColor(player.id)"
               class="w-4 h-4 rounded-full shrink-0 border border-ivory/70 shadow transition-transform hover:scale-125 active:scale-95"
               :style="{ backgroundColor: player.color }"
               :title="`Cambiar color de ${player.name}`"
@@ -179,7 +179,7 @@
 
           <button
             type="button"
-            @click="store.removePlayer(player.id)"
+            @click="handleRemovePlayer(player.id)"
             class="p-1.5 rounded-lg text-[#7f978d] hover:text-rose-300 hover:bg-rose-500/15 transition opacity-80 group-hover:opacity-100"
             :aria-label="`Eliminar a ${player.name}`"
             :title="`Eliminar a ${player.name}`"
@@ -211,7 +211,12 @@
 <script lang="ts" setup>
 import { ref, computed, onUnmounted } from 'vue';
 import { useGameStore } from '@/stores/gameStore';
-import { playAddPop } from '@/composables/useWheelSound';
+import {
+  playAddPop,
+  playShuffleColors,
+  playRemovePlayer,
+  playUiTap,
+} from '@/composables/useWheelSound';
 
 const store = useGameStore();
 const newPlayer = ref('');
@@ -332,9 +337,19 @@ const cancelAutoAdd = () => {
   store.setPreviewPlayerName('');
 };
 
+const handleCyclePlayerColor = (id: string) => {
+  store.cyclePlayerColor(id);
+  if (store.soundEnabled) playUiTap();
+};
+
+const handleRemovePlayer = (id: string) => {
+  store.removePlayer(id);
+  if (store.soundEnabled) playRemovePlayer();
+};
+
 const handleShuffleColors = () => {
   store.shuffleAllColors();
-  if (store.soundEnabled) playAddPop();
+  if (store.soundEnabled) playShuffleColors();
 };
 
 onUnmounted(() => {
