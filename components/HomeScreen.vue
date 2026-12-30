@@ -31,6 +31,10 @@
           </NuxtLink>
         </div>
 
+        <NuxtLink to="/sala" class="btn-felt inline-block mt-4 rounded-full px-6 py-3 text-sm font-semibold">
+          Invitar a enviar verdades y retos
+        </NuxtLink>
+
         <div class="mt-8 grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0">
           <div class="casino-panel rounded-xl p-3 text-center">
             <p class="font-display text-xl font-bold text-brass-200">{{ store.players.length }}</p>
